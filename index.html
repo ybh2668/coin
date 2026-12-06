@@ -182,6 +182,9 @@ tr.row:last-child td { border-bottom:0; }
   .mk-f .fg-h { font-size:12.5px; }
   .mk-c h2 span { display:none; }
 }
+#tvf { width:100%; height:460px; border:0; border-radius:10px; display:block; background:var(--panel2); }
+#cv button { padding:5px 12px; font-size:12.5px; }
+@media (max-width:760px) { #tvf { height:400px; } #cv button { padding:7px 10px; } }
 </style>
 </head>
 <body>
@@ -239,8 +242,9 @@ tr.row:last-child td { border-bottom:0; }
   </div>
 
   <div class="card">
-    <h2 id="c-title">차트</h2>
-    <div id="chart"></div>
+    <div class="nhead"><h2 id="c-title">차트</h2><span class="seg" id="cv"><button type="button" data-v="U" class="on">업비트 차트</button><button type="button" data-v="P">플랜 가격선</button></span></div>
+    <div id="upchart"><iframe id="tvf" title="업비트 차트" loading="lazy" allowtransparency="true" frameborder="0"></iframe><div class="small">트레이딩뷰 제공 업비트 원화 실시간 차트. 기간은 차트 위 메뉴에서 바꿀 수 있어. 우리 매수·손절·매도 선은 "플랜 가격선"에서 봐.</div></div>
+    <div id="chart" hidden></div>
   </div>
 
   <div class="card">
@@ -772,7 +776,7 @@ function news(){const s=S.sel,name=COINS.find(c=>c[0]===s)[1],live=NL.d[s]&&NL.d
 
 function detail(){
   const s=S.sel,tf=S.tf,an=S.an[s],name=COINS.find(c=>c[0]===s)[1],tfn=tf==='D'?'일봉 (스윙)':'4시간 (단기)';
-  $('d-title').textContent=name+' ('+s+') · '+tfn+' 관점';$('c-title').textContent='차트 · '+(tf==='D'?'최근 120일 일봉':'최근 120개 4시간봉(약 20일)');
+  $('d-title').textContent=name+' ('+s+') · '+tfn+' 관점';$('c-title').textContent=S.cv==='P'?'플랜 가격선 · '+(tf==='D'?'최근 120일 일봉':'최근 120개 4시간봉'):'업비트 '+s+'/KRW';tvChart(s,tf);
   $('p-title').textContent=(S.mode==='M'?'물타기 계획 · ':'플랜 A · B · C · ')+tfn;
   $('p-note-S').hidden=S.mode==='M';$('p-note-M').hidden=S.mode!=='M';
   news();const stt=status(s,tf);if(!an||!stt)return;
@@ -811,6 +815,10 @@ function detail(){
   $('d-plans').replaceChildren(pf);
   chart(stt);
 }
+
+function tvChart(s,tf){const src='https://s.tradingview.com/widgetembed/?symbol=UPBIT%3A'+s+'KRW&interval='+(tf==='D'?'D':'240')+'&theme=dark&style=1&locale=kr&timezone=Asia%2FSeoul&toolbarbg=141921&withdateranges=1&hide_side_toolbar=0&allow_symbol_change=0&saveimage=0&studies=%5B%5D';
+  const f=$('tvf');if(f.dataset.src!==src){f.dataset.src=src;f.src=src}}
+function setCv(v){S.cv=v;try{localStorage.setItem('cx-cv',v)}catch(e){}[...$('cv').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('upchart').hidden=v!=='U';$('chart').hidden=v!=='P';render(true)}
 function chart(stt){
   const s=S.sel,tf=S.tf,an=S.an[s],el=$('chart'),r=rate(s);if(!stt)stt=status(s,tf);
   if(!an||!stt||!r){el.textContent='';return}
@@ -845,7 +853,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!
 $('mode').addEventListener('click',(ev)=>{const b=ev.target.closest('button');if(!b)return;S.mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>{x.className=x.dataset.m===S.mode?'on':''});try{localStorage.setItem('cx-mode',S.mode)}catch(e){}render(true)});
 try{const m=localStorage.getItem('cx-mode');if(m==='M'){S.mode='M';$('mode').querySelectorAll('button').forEach(x=>{x.className=x.dataset.m==='M'?'on':''})}const r=JSON.parse(localStorage.getItem('cx-ratio')||'null');if(Array.isArray(r)&&r.length===3&&r.some(x=>x>0))S.ratio=r.map(Number)}catch(e){}
 try{const t=localStorage.getItem('cx-tf');if(t==='H'){S.tf='H';$('tf').querySelectorAll('button').forEach(x=>{x.className=x.dataset.tf==='H'?'on':''})}}catch(e){}
-calendar();setInterval(calendar,60*1000);loadFng();setInterval(loadFng,30*60*1000);$('n-sync').onclick=syncNews;load();loadAll();binWs();upWs();setInterval(loadAll,5*60*1000);setTimeout(()=>{if(!S.upOk)$('manual').hidden=false},8000);
+calendar();setInterval(calendar,60*1000);try{S.cv=localStorage.getItem('cx-cv')||'U'}catch(e){S.cv='U'}$('upchart').hidden=S.cv!=='U';$('chart').hidden=S.cv!=='P';[...$('cv').children].forEach(b=>b.classList.toggle('on',b.dataset.v===S.cv));$('cv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCv(b.dataset.v)});loadFng();setInterval(loadFng,30*60*1000);$('n-sync').onclick=syncNews;load();loadAll();binWs();upWs();setInterval(loadAll,5*60*1000);setTimeout(()=>{if(!S.upOk)$('manual').hidden=false},8000);
 </script>
 </body>
 </html>
